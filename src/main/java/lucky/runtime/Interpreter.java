@@ -25,42 +25,57 @@ public class Interpreter {
 
     private void executeStatement(Statement statement) {
         if (statement instanceof Declaration declaration) {
+
             if (variables.containsKey(declaration.name())) throw new IllegalArgumentException("Variable already declared: " + declaration.name());
             int value = evaluate(declaration.initializer());
             variables.put(declaration.name(), value);
             log("declare " + declaration.name() + " = " + value);
+
         } else if (statement instanceof Assignment assignment) {
+
             if (!variables.containsKey(assignment.name())) throw new IllegalArgumentException("Undefined variable: " + assignment.name());
             int value = evaluate(assignment.value());
             variables.put(assignment.name(), value);
             log("assign " + assignment.name() + " = " + value);
+
         } else if (statement instanceof Bark bark) {
             int value = evaluate(bark.value());
             output.accept(Integer.toString(value));
             log("bark " + value);
+
         } else if (statement instanceof IfStatement conditional) {
             boolean result = condition(conditional.condition());
             log("if " + result);
+
             if (result) conditional.body().forEach(this::executeStatement);
+
         } else if (statement instanceof Wap loop) {
+
             while (true) {
                 boolean result = condition(loop.condition());
                 log("wap " + result);
                 if (!result) break;
                 loop.body().forEach(this::executeStatement);
             }
+
         } else throw new IllegalArgumentException("Unknown statement");
     }
 
     private int evaluate(Expression expression) {
         if (expression instanceof NumberExpression number) return number.value();
+
         if (expression instanceof VariableExpression variable) {
             Integer value = variables.get(variable.name());
+
             if (value == null) throw new IllegalArgumentException("Undefined variable: " + variable.name());
+
             return value;
+
         }
+
         try {
             if (expression instanceof MultiplyExpression multiply) return Math.multiplyExact(evaluate(multiply.left()), evaluate(multiply.right()));
+
             if (expression instanceof BinaryExpression binary) {
                 int left = evaluate(binary.left());
                 int right = evaluate(binary.right());
@@ -70,14 +85,17 @@ public class Interpreter {
                     default -> throw new IllegalArgumentException("Expected arithmetic expression");
                 };
             }
+
         } catch (ArithmeticException e) { throw new IllegalArgumentException("Integer overflow", e); }
         throw new IllegalArgumentException("Unknown expression");
     }
 
     private boolean condition(Expression expression) {
         if (!(expression instanceof BinaryExpression binary)) throw new IllegalArgumentException("Expected comparison");
+
         int left = evaluate(binary.left());
         int right = evaluate(binary.right());
+
         return switch (binary.operator()) {
             case LESS -> left < right;
             case GREATER -> left > right;
