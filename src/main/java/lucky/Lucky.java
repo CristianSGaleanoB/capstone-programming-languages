@@ -1,0 +1,34 @@
+package lucky;
+
+import lucky.ast.Program;
+import lucky.lexer.Lexer;
+import lucky.parser.Parser;
+import lucky.runtime.Interpreter;
+
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class Lucky {
+    public static void main(String[] args) {
+        int result = run(args, System.out, System.err);
+        if (result != 0) System.exit(result);
+    }
+
+    public static int run(String[] args, PrintStream output, PrintStream errors) {
+        if (args.length != 1) {
+            errors.println("Usage: java Lucky <program.lky>");
+            return 1;
+        }
+        try {
+            String source = Files.readString(Path.of(args[0]));
+            Program program = new Parser(new Lexer(source).tokenize()).parse();
+            new Interpreter(output::println, line -> errors.println("[trace] " + line)).execute(program);
+            return 0;
+        } catch (IOException | IllegalArgumentException e) {
+            errors.println("Error: " + e.getMessage());
+            return 1;
+        }
+    }
+}

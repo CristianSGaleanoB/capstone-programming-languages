@@ -1,0 +1,10 @@
+num luckyAge = 7 * 2;
+num countdown = luckyAge;
+num finish = 0;
+
+if (countdown > finish) {
+    wap (countdown > finish) {
+        bark countdown;
+        countdown = countdown - 1;
+    }
+}
