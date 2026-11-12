@@ -1,9 +1,9 @@
 package lucky;
 
 import java.util.List;
-import lucky.ast.Declaration;
-import lucky.ast.MultiplyExpression;
-import lucky.ast.NumberExpression;
+import lucky.ast.statement.Declaration;
+import lucky.ast.expression.MultiplyExpression;
+import lucky.ast.expression.NumberExpression;
 import lucky.ast.Program;
 import lucky.lexer.Lexer;
 import lucky.parser.Parser;

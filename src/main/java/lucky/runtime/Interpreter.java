@@ -1,6 +1,8 @@
 package lucky.runtime;
 
-import lucky.ast.*;
+import lucky.ast.Program;
+import lucky.ast.expression.*;
+import lucky.ast.statement.*;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

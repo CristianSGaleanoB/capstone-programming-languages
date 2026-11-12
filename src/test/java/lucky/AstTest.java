@@ -1,6 +1,7 @@
 package lucky;
 
-import lucky.ast.*;
+import lucky.ast.expression.*;
+import lucky.ast.statement.*;
 
 public class AstTest {
     public static void main(String[] args) {

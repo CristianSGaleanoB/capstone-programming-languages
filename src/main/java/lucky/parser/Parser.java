@@ -1,6 +1,8 @@
 package lucky.parser;
 
-import lucky.ast.*;
+import lucky.ast.Program;
+import lucky.ast.expression.*;
+import lucky.ast.statement.*;
 import lucky.lexer.Token;
 import lucky.lexer.TokenType;
 

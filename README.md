@@ -38,7 +38,9 @@ This repository currently implements the interpreter only. Transpilation, WebAss
 ## Project structure
 
 - `src/main/java/lucky/lexer`: tokens and lexical analysis.
-- `src/main/java/lucky/ast`: program, statements, and expressions.
+- `src/main/java/lucky/ast`: program representation.
+- `src/main/java/lucky/ast/statement`: declarations and other statements.
+- `src/main/java/lucky/ast/expression`: numbers, variables, and operations.
 - `src/main/java/lucky/parser`: syntax analysis and AST construction.
 - `src/main/java/lucky/runtime`: program execution and tracing.
 - `src/test/java/lucky`: automated tests.

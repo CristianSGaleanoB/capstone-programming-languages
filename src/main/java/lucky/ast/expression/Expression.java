@@ -1,3 +1,3 @@
-package lucky.ast;
+package lucky.ast.expression;
 
 public interface Expression {}

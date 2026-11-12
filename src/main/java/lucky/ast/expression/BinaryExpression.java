@@ -1,4 +1,4 @@
-package lucky.ast;
+package lucky.ast.expression;
 
 import lucky.lexer.TokenType;
 
