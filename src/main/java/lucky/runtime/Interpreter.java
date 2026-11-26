@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
+/** Executes a Lucky syntax tree and emits output and trace events. */
 public class Interpreter {
     private final Map<String, Integer> variables = new LinkedHashMap<>();
     private final Consumer<String> output;

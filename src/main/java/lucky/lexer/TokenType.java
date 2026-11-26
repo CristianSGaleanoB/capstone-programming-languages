@@ -1,5 +1,6 @@
 package lucky.lexer;
 
+/** Lists the token types recognized by the Lucky lexer. */
 public enum TokenType {
     NUM,
     IDENTIFIER,

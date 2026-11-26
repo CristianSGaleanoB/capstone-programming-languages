@@ -3,6 +3,7 @@ package lucky.lexer;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Converts Lucky source text into tokens. */
 public class Lexer {
     private final String source;
 

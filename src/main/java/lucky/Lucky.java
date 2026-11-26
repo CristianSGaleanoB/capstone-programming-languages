@@ -10,6 +10,7 @@ import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+/** Runs a Lucky source file through the interpreter. */
 public class Lucky {
     public static void main(String[] args) {
         int result = run(args, System.out, System.err);

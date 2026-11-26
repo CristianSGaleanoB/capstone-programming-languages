@@ -9,6 +9,7 @@ import lucky.lexer.TokenType;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Builds a Lucky abstract syntax tree from tokens. */
 public class Parser {
     private final List<Token> tokens;
     private int position;
