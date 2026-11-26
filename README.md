@@ -6,6 +6,7 @@ Lucky is a small programming language interpreted in Java. Its name honors Lucky
 
 - JDK 17 or later, with `java` and `javac` available on the command line.
 - PowerShell to run the current test script.
+- GCC on `PATH` to compile generated C and run the C integration tests.
 
 ## Compile and test
 
@@ -15,9 +16,9 @@ From the project root:
 powershell -NoProfile -File scripts/test.ps1
 ```
 
-The script compiles the interpreter and runs the tests. Generated files in `build` are ignored by Git.
+The script compiles the project and runs the tests. If GCC is unavailable, it reports that the C integration tests were skipped. Generated files in `build` are ignored by Git.
 
-## Run a program
+## Interpret a program
 
 After compiling, run:
 
@@ -33,7 +34,27 @@ Declarations use `num`, output uses `bark`, and `wap` repeats while a comparison
 
 Values use Java 32-bit signed integers and arithmetic overflow produces an error. Integer literals cannot exceed 2147483647, including the magnitude after a unary minus. Variables use one program-wide scope, including declarations inside blocks. Duplicate declarations and undefined variables produce errors. Text, decimals, division, functions, arrays, `else`, and grouping parentheses in arithmetic expressions are not supported. A loop can run forever if its condition never becomes false.
 
-This repository currently implements the interpreter only. Transpilation, WebAssembly, and compiler optimization are future capstone stages.
+## Transpile to C and optimize
+
+After compiling, generate and execute C from the same Lucky input:
+
+```powershell
+java -cp build/classes lucky.Transpile examples/lucky.lky build/lucky.c
+gcc -std=c11 -Wall -Wextra -Werror build/lucky.c -o build/lucky.exe
+./build/lucky.exe
+```
+
+Generate the optimized version by adding `--optimize`:
+
+```powershell
+java -cp build/classes lucky.Transpile --optimize examples/lucky.lky build/lucky-optimized.c
+gcc -std=c11 -Wall -Wextra -Werror build/lucky-optimized.c -o build/lucky-optimized.exe
+./build/lucky-optimized.exe
+```
+
+The optimization folds arithmetic expressions containing only literals when the result fits a 32-bit signed integer. For example, `7 * 2` becomes `14`. Overflowing operations are left intact so they still fail at execution. The generated C uses checked arithmetic and a variable table to match Lucky's global environment. Generated error messages are shorter than the interpreter's; if several errors are possible, their reporting order may differ because C argument evaluation order is unspecified and the generated code evaluates an assignment value before checking its target. Lucky currently has no interactive input instruction; the input is the `.lky` source file.
+
+The interpreter, transpiler, and constant folding are implemented. WebAssembly and a full build pipeline remain future capstone stages.
 
 ## Project structure
 
@@ -43,5 +64,7 @@ This repository currently implements the interpreter only. Transpilation, WebAss
 - `src/main/java/lucky/ast/expression`: numbers, variables, and operations.
 - `src/main/java/lucky/parser`: syntax analysis and AST construction.
 - `src/main/java/lucky/runtime`: program execution and tracing.
+- `src/main/java/lucky/transpiler`: C generation from the AST.
+- `src/main/java/lucky/optimizer`: safe constant folding on the AST.
 - `src/test/java/lucky`: automated tests.
 - `examples`: Lucky programs.

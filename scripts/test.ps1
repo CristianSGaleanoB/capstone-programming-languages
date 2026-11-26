@@ -16,4 +16,11 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & java -cp $classes lucky.ParserTest
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & java -cp $classes lucky.InterpreterTest
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+if (-not (Get-Command gcc -ErrorAction SilentlyContinue)) {
+    Write-Output 'C integration tests skipped: GCC was not found on PATH.'
+    exit 0
+}
+Push-Location $projectRoot
+try { & java -cp $classes lucky.TranspilerTest } finally { Pop-Location }
 exit $LASTEXITCODE
