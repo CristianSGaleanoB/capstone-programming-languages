@@ -26,27 +26,27 @@ public class ConstantFolder {
 
     private Expression optimizeExpression(Expression expression) {
         if (expression instanceof MultiplyExpression multiplication) {
-            Expression left = optimizeExpression(multiplication.left());
-            Expression right = optimizeExpression(multiplication.right());
-            if (left instanceof NumberExpression a && right instanceof NumberExpression b) {
-                try { return new NumberExpression(Math.multiplyExact(a.value(), b.value())); }
+            Expression optimizedLeft = optimizeExpression(multiplication.left());
+            Expression optimizedRight = optimizeExpression(multiplication.right());
+            if (optimizedLeft instanceof NumberExpression leftNumber && optimizedRight instanceof NumberExpression rightNumber) {
+                try { return new NumberExpression(Math.multiplyExact(leftNumber.value(), rightNumber.value())); }
                 catch (ArithmeticException ignored) { /* Keep overflow observable at execution. */ }
             }
-            return new MultiplyExpression(left, right);
+            return new MultiplyExpression(optimizedLeft, optimizedRight);
         }
         if (expression instanceof BinaryExpression binary) {
-            Expression left = optimizeExpression(binary.left());
-            Expression right = optimizeExpression(binary.right());
-            if (left instanceof NumberExpression a && right instanceof NumberExpression b) {
+            Expression optimizedLeft = optimizeExpression(binary.left());
+            Expression optimizedRight = optimizeExpression(binary.right());
+            if (optimizedLeft instanceof NumberExpression leftNumber && optimizedRight instanceof NumberExpression rightNumber) {
                 try {
                     return switch (binary.operator()) {
-                        case PLUS -> new NumberExpression(Math.addExact(a.value(), b.value()));
-                        case MINUS -> new NumberExpression(Math.subtractExact(a.value(), b.value()));
-                        default -> new BinaryExpression(left, binary.operator(), right);
+                        case PLUS -> new NumberExpression(Math.addExact(leftNumber.value(), rightNumber.value()));
+                        case MINUS -> new NumberExpression(Math.subtractExact(leftNumber.value(), rightNumber.value()));
+                        default -> new BinaryExpression(optimizedLeft, binary.operator(), optimizedRight);
                     };
                 } catch (ArithmeticException ignored) { /* Keep overflow observable at execution. */ }
             }
-            return new BinaryExpression(left, binary.operator(), right);
+            return new BinaryExpression(optimizedLeft, binary.operator(), optimizedRight);
         }
         if (expression instanceof NumberExpression || expression instanceof VariableExpression) return expression;
         throw new IllegalArgumentException("Unknown expression: " + expression);
