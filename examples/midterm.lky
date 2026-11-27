@@ -1,0 +1,7 @@
+num a = 3;
+num b = 5;
+num c = a + b;
+wap (c > 0) {
+    c = c - 1;
+}
+bark c;

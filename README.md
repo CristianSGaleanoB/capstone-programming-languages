@@ -54,6 +54,18 @@ gcc -std=c11 -Wall -Wextra -Werror build/lucky-optimized.c -o build/lucky-optimi
 
 The optimization folds arithmetic expressions containing only literals when the result fits a 32-bit signed integer. For example, `7 * 2` becomes `14`. Overflowing operations are left intact so they still fail at execution. The generated C uses checked arithmetic and a variable table to match Lucky's global environment. Generated error messages are shorter than the interpreter's; if several errors are possible, their reporting order may differ because C argument evaluation order is unspecified and the generated code evaluates an assignment value before checking its target. Lucky currently has no interactive input instruction; the input is the `.lky` source file.
 
+## Generate x86-64 assembly
+
+The `Transpiler` interface accepts the Lucky AST and produces target source. `AssemblerTranspiler` reuses `CTranspiler` and invokes an x86-64 GCC with `-S -O0 -masm=intel`; GCC translates the intermediate C into GNU assembler source in Intel syntax. It requires GCC on `PATH` and a 64-bit x86 target. This is a two-stage translation, not a direct AST-to-assembly emitter.
+
+```powershell
+java -cp build/classes lucky.Transpile --target=asm examples/midterm.lky build/midterm.s
+gcc build/midterm.s -o build/midterm.exe
+./build/midterm.exe
+```
+
+The example adapts the assignment to Lucky's existing `num` and `wap` keywords. `bark c;` is added to observe the final value, zero. The assembly inherits the C backend's documented behavior and limitations.
+
 The interpreter, transpiler, and constant folding are implemented. WebAssembly and a full build pipeline remain future capstone stages.
 
 ## Project structure
