@@ -6,7 +6,7 @@ Lucky is a small programming language interpreted in Java. Its name honors Lucky
 
 - JDK 17 or later, with `java` and `javac` available on the command line.
 - PowerShell to run the current test script.
-- GCC on `PATH` to compile generated C and run the C integration tests.
+- GCC on `PATH` to compile generated C, assemble the generated assembly, and run the integration tests.
 
 ## Compile and test
 
