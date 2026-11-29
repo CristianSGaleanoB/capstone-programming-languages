@@ -20,25 +20,33 @@ public class AssemblerTranspilerTest {
         Path dir = Files.createTempDirectory("lucky-assembly-test-");
         Path file = dir.resolve("program.s");
         Path executable = dir.resolve("program.exe");
+        Path input = dir.resolve("program.lky");
+        Path output = dir.resolve("output.s");
+        Path notWritten = dir.resolve("not-written.s");
         try {
             Files.writeString(file, assembly);
             run(List.of("gcc", file.toString(), "-o", executable.toString()), null);
             run(List.of(executable.toString()), "8\n0\n15");
-            Path input = dir.resolve("program.lky");
-            Path output = dir.resolve("output.s");
             Files.writeString(input, source);
             String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
             String classes = Path.of(System.getProperty("java.class.path")).toAbsolutePath().toString();
             run(List.of(java, "-cp", classes, "lucky.Transpile", "--target=asm", input.toString(), output.toString()), null);
             if (!Files.readString(output).contains("main")) throw new AssertionError("No assembly output");
-            Files.delete(output);
-            Files.delete(input);
+            expectMissingGcc(List.of(java, "-cp", classes, "lucky.Transpile", "--target=asm", input.toString(), notWritten.toString()), notWritten);
         } finally {
-            Files.deleteIfExists(executable);
-            Files.deleteIfExists(file);
-            Files.deleteIfExists(dir);
+            for (Path path : List.of(executable, file, input, output, notWritten, dir)) Files.deleteIfExists(path);
         }
         System.out.println("Assembler transpiler tests passed.");
+    }
+
+    /** With an empty PATH, GCC cannot start and the error must say why. */
+    private static void expectMissingGcc(List<String> args, Path target) throws Exception {
+        ProcessBuilder builder = new ProcessBuilder(args).redirectErrorStream(true);
+        builder.environment().put("PATH", "");
+        Process process = builder.start();
+        String message = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        if (process.waitFor() != 1 || !message.contains("Cannot run program \"gcc\"") || Files.exists(target))
+            throw new AssertionError("Unexpected result without GCC: " + message);
     }
 
     private static void run(List<String> args, String expected) throws Exception {

@@ -23,7 +23,7 @@ public class AssemblerTranspiler implements Transpiler {
             if (process.waitFor() != 0) throw new IllegalArgumentException("GCC could not generate assembly: " + diagnostics);
             return Files.readString(assembly);
         } catch (IOException e) {
-            throw new IllegalArgumentException("Unable to run GCC or access assembly files", e);
+            throw new IllegalArgumentException("Unable to run GCC or access assembly files: " + e.getMessage(), e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IllegalArgumentException("Assembly generation was interrupted", e);

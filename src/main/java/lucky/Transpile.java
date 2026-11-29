@@ -13,7 +13,7 @@ import lucky.transpiler.CTranspiler;
 import lucky.transpiler.AssemblerTranspiler;
 import lucky.transpiler.Transpiler;
 
-/** Converts a Lucky file to C, optionally folding constant expressions. */
+/** Converts a Lucky file to C or x86-64 assembly, optionally folding constant expressions. */
 public class Transpile {
     public static void main(String[] args) {
         int status = run(args, System.out, System.err);
