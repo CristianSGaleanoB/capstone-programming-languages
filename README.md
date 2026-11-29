@@ -56,7 +56,9 @@ The optimization folds arithmetic expressions containing only literals when the 
 
 ## Generate x86-64 assembly
 
-The `Transpiler` interface accepts the Lucky AST and produces target source. `AssemblerTranspiler` reuses `CTranspiler` and invokes an x86-64 GCC with `-S -O0 -masm=intel`; GCC translates the intermediate C into GNU assembler source in Intel syntax. It requires GCC on `PATH` and a 64-bit x86 target. This is a two-stage translation, not a direct AST-to-assembly emitter.
+Every target implements the `Transpiler` interface: it receives the Lucky AST and returns source text. `lucky.Transpile` picks one with `--target=c` (default) or `--target=asm`. A new target implements the interface and is added to the `TARGETS` map.
+
+`AssemblerTranspiler` writes the assembly directly from the AST, for x86-64 Windows, in GNU assembler Intel syntax. GCC is only used to assemble and link the result.
 
 ```powershell
 java -cp build/classes lucky.Transpile --target=asm examples/midterm.lky build/midterm.s
@@ -64,7 +66,7 @@ gcc build/midterm.s -o build/midterm.exe
 ./build/midterm.exe
 ```
 
-The example adapts the assignment to Lucky's existing `num` and `wap` keywords. `bark c;` is added to observe the final value, zero. The assembly inherits the C backend's documented behavior and limitations.
+The example adapts the assignment to Lucky's existing `num` and `wap` keywords. `bark c;` is added to observe the final value, zero. The assembly keeps the same runtime checks as the C target: integer overflow, undefined variable, and duplicate declaration. It was only tried on Windows and does not run on other calling conventions. `--target` must be written before `--optimize`.
 
 The interpreter, transpiler, and constant folding are implemented. WebAssembly and a full build pipeline remain future capstone stages.
 
@@ -76,7 +78,7 @@ The interpreter, transpiler, and constant folding are implemented. WebAssembly a
 - `src/main/java/lucky/ast/expression`: numbers, variables, and operations.
 - `src/main/java/lucky/parser`: syntax analysis and AST construction.
 - `src/main/java/lucky/runtime`: program execution and tracing.
-- `src/main/java/lucky/transpiler`: C generation from the AST.
+- `src/main/java/lucky/transpiler`: the `Transpiler` contract and the C and assembly targets.
 - `src/main/java/lucky/optimizer`: safe constant folding on the AST.
 - `src/test/java/lucky`: automated tests.
 - `examples`: Lucky programs.

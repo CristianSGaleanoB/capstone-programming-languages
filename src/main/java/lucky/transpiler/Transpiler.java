@@ -2,7 +2,10 @@ package lucky.transpiler;
 
 import lucky.ast.Program;
 
-/** Generates target-language source code from a Lucky program. */
+/** Contract for every target: receive a Lucky program and return source code for that target. */
 public interface Transpiler {
+    /** Name of the generated language, used in command messages. */
+    String targetName();
+
     String generate(Program program);
 }
