@@ -2,6 +2,7 @@ package lucky;
 
 import lucky.lexer.*;
 
+/** Checks that a token keeps its type and source text. */
 public class TokenTest {
     public static void main(String[] args) {
         Token token = new Token(TokenType.IDENTIFIER, "luckyAge");

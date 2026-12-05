@@ -7,6 +7,7 @@ import lucky.runtime.Interpreter;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Checks interpreter output, trace and runtime errors. */
 public class InterpreterTest {
     public static void main(String[] args) {
         List<String> output = new ArrayList<>();

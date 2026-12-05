@@ -13,6 +13,7 @@ import lucky.runtime.Interpreter;
 import lucky.transpiler.AssemblerTranspiler;
 import lucky.transpiler.Transpiler;
 
+/** Assembles the generated x86-64 code with GCC and compares its output with the interpreter. */
 public class AssemblerTranspilerTest {
     private static final Transpiler TRANSPILER = new AssemblerTranspiler();
 
@@ -107,6 +108,7 @@ public class AssemblerTranspilerTest {
             "lucky.Transpile"));
         command.addAll(List.of(options));
         ProcessBuilder builder = new ProcessBuilder(command);
+        // An empty PATH proves the command does not call GCC.
         builder.environment().put("PATH", "");
         return run(builder);
     }

@@ -3,6 +3,7 @@ package lucky;
 import lucky.ast.expression.*;
 import lucky.ast.statement.*;
 
+/** Checks that the AST records keep what the parser stores. */
 public class AstTest {
     public static void main(String[] args) {
         Declaration declaration = new Declaration(

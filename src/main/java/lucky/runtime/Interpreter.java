@@ -45,7 +45,7 @@ public class Interpreter {
             log("bark " + value);
 
         } else if (statement instanceof IfStatement conditional) {
-            boolean result = condition(conditional.condition());
+            boolean result = evaluateCondition(conditional.condition());
             log("if " + result);
 
             if (result) conditional.body().forEach(this::executeStatement);
@@ -59,12 +59,12 @@ public class Interpreter {
                 shouldRepeat = checkLoopCondition(loop);
             }
 
-        } else throw new IllegalArgumentException("Unknown statement");
+        } else throw new IllegalArgumentException("Unknown statement: " + statement);
     }
 
     /** Evaluates the wap condition and traces it, including the final false check that ends the loop. */
     private boolean checkLoopCondition(Wap loop) {
-        boolean result = condition(loop.condition());
+        boolean result = evaluateCondition(loop.condition());
         log("wap " + result);
         return result;
     }
@@ -95,10 +95,10 @@ public class Interpreter {
             }
 
         } catch (ArithmeticException e) { throw new IllegalArgumentException("Integer overflow", e); }
-        throw new IllegalArgumentException("Unknown expression");
+        throw new IllegalArgumentException("Unknown expression: " + expression);
     }
 
-    private boolean condition(Expression expression) {
+    private boolean evaluateCondition(Expression expression) {
         if (!(expression instanceof BinaryExpression binary)) throw new IllegalArgumentException("Expected comparison");
 
         int left = evaluate(binary.left());

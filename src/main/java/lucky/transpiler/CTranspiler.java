@@ -7,7 +7,7 @@ import lucky.ast.Program;
 import lucky.ast.expression.*;
 import lucky.ast.statement.*;
 
-/** Generates C11 from a Lucky AST. A fresh emitter is used for each program. */
+/** Generates C11 from a Lucky AST. Variables become numbered slots with runtime checks, so the C program reports the same errors as the interpreter. */
 public class CTranspiler implements Transpiler {
     @Override
     public String targetName() {
@@ -55,6 +55,7 @@ public class CTranspiler implements Transpiler {
 
         private String expression(Expression expression) {
             if (expression instanceof NumberExpression number) {
+                // In C, -2147483648 is minus applied to 2147483648, which does not fit in int.
                 return number.value() == Integer.MIN_VALUE ? "INT32_MIN" : Integer.toString(number.value());
             }
             if (expression instanceof VariableExpression variable) return "lucky_get(" + slot(variable.name()) + ")";
@@ -88,7 +89,9 @@ public class CTranspiler implements Transpiler {
                 #include <stdio.h>
                 #include <stdlib.h>
 
-                """ + "#define LUCKY_VARIABLES " + Math.max(1, slots.size()) + "\n" + """
+                """
+                // C does not allow arrays of size 0.
+                + "#define LUCKY_VARIABLES " + Math.max(1, slots.size()) + "\n" + """
                 static int32_t lucky_values[LUCKY_VARIABLES];
                 static int lucky_defined[LUCKY_VARIABLES];
 
