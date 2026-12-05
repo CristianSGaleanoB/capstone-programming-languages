@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lucky in the browser</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 40rem; color: #222; }
+    pre { background: #f4f4f4; padding: 1rem; border-radius: 6px; }
+    .error { color: #b00020; }
+    .meta { color: #555; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>Lucky in the browser</h1>
+  <p class="meta">Module: <code id="module"></code></p>
+  <p class="meta">Status: <span id="status">loading</span></p>
+  <h2>bark output</h2>
+  <pre id="output"></pre>
+
+  <script type="module">
+    import { runLucky } from './lucky-host.js';
+
+    // Default: program.wasm, placed next to this page by "npm run build".
+    // Another file can be chosen with ?wasm=path, relative to this page.
+    const path = new URLSearchParams(location.search).get('wasm') ?? 'program.wasm';
+    const status = document.getElementById('status');
+    const output = document.getElementById('output');
+    document.getElementById('module').textContent = new URL(path, location.href).href;
+
+    try {
+      const response = await fetch(path);
+      if (!response.ok) throw new Error(`Could not load ${path} (${response.status})`);
+      await runLucky(await response.arrayBuffer(), (line) => { output.textContent += line + '\n'; });
+      status.textContent = `finished, ${output.textContent.split('\n').length - 1} lines`;
+    } catch (error) {
+      // A Lucky runtime error keeps the lines printed before it, like the interpreter.
+      status.textContent = error.message;
+      status.className = 'error';
+    }
+  </script>
+</body>
+</html>
