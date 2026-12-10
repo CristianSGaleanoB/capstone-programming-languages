@@ -8,7 +8,13 @@ import lucky.ast.expression.*;
 import lucky.ast.statement.*;
 
 /** Generates C11 from a Lucky AST. A fresh emitter is used for each program. */
-public class CTranspiler {
+public class CTranspiler implements Transpiler {
+    @Override
+    public String targetName() {
+        return "C";
+    }
+
+    @Override
     public String generate(Program program) {
         Emitter emitter = new Emitter();
         emitter.statements(program.statements(), 1);

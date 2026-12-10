@@ -52,14 +52,21 @@ public class Interpreter {
 
         } else if (statement instanceof Wap loop) {
 
-            while (true) {
-                boolean result = condition(loop.condition());
-                log("wap " + result);
-                if (!result) break;
+            boolean shouldRepeat = checkLoopCondition(loop);
+
+            while (shouldRepeat) {
                 loop.body().forEach(this::executeStatement);
+                shouldRepeat = checkLoopCondition(loop);
             }
 
         } else throw new IllegalArgumentException("Unknown statement");
+    }
+
+    /** Evaluates the wap condition and traces it, including the final false check that ends the loop. */
+    private boolean checkLoopCondition(Wap loop) {
+        boolean result = condition(loop.condition());
+        log("wap " + result);
+        return result;
     }
 
     private int evaluate(Expression expression) {

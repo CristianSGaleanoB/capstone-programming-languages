@@ -22,5 +22,9 @@ if (-not (Get-Command gcc -ErrorAction SilentlyContinue)) {
     exit 0
 }
 Push-Location $projectRoot
-try { & java -cp $classes lucky.TranspilerTest } finally { Pop-Location }
+try {
+    & java -cp $classes lucky.TranspilerTest
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & java -cp $classes lucky.AssemblerTranspilerTest
+} finally { Pop-Location }
 exit $LASTEXITCODE
