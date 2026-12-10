@@ -13,13 +13,13 @@ import java.nio.file.Path;
 /** Runs a Lucky source file through the interpreter. */
 public class Lucky {
     public static void main(String[] args) {
-        int result = run(args, System.out, System.err);
-        if (result != 0) System.exit(result);
+        int exitCode = run(args, System.out, System.err);
+        if (exitCode != 0) System.exit(exitCode);
     }
 
     public static int run(String[] args, PrintStream output, PrintStream errors) {
         if (args.length != 1) {
-            errors.println("Usage: java Lucky <program.lky>");
+            errors.println("Usage: java lucky.Lucky <program.lky>");
             return 1;
         }
         try {

@@ -4,6 +4,7 @@ import lucky.lexer.*;
 
 import java.util.List;
 
+/** Checks tokenization and the error for an unknown character. */
 public class LexerTest {
     public static void main(String[] args) {
         List<Token> expected = List.of(

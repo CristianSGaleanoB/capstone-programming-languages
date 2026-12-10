@@ -28,7 +28,7 @@ public class AssemblerTranspiler implements Transpiler {
     private static class Emitter {
         private final Map<String, Integer> slots = new LinkedHashMap<>();
         private final StringBuilder code = new StringBuilder();
-        private int labels;
+        private int nextLabelId;
 
         private int slot(String name) { return slots.computeIfAbsent(name, key -> slots.size()); }
 
@@ -51,24 +51,25 @@ public class AssemblerTranspiler implements Transpiler {
                 line("mov byte ptr [rip + lucky_defined" + slot + "], 1");
             } else if (statement instanceof Assignment assignment) {
                 line("# " + assignment.name() + " = ...");
-                int slot = definedSlot(assignment.name());
+                int slot = requireDeclared(assignment.name());
                 expression(assignment.value());
                 line("mov dword ptr [rip + lucky_var" + slot + "], eax");
             } else if (statement instanceof Bark bark) {
                 line("# bark");
                 expression(bark.value());
+                // Windows x64 calling convention: first argument in rcx, second in rdx.
                 line("mov edx, eax");
                 line("lea rcx, [rip + lucky_format]");
                 line("call printf");
             } else if (statement instanceof IfStatement conditional) {
-                int id = labels++;
+                int id = nextLabelId++;
                 line("# if");
                 TokenType operator = compare(conditional.condition());
                 line(jumpWhenFalse(operator) + " .Lif_end" + id);
                 statements(conditional.body());
                 label(".Lif_end" + id);
             } else if (statement instanceof Wap loop) {
-                int id = labels++;
+                int id = nextLabelId++;
                 line("# wap");
                 line("jmp .Lwap_check" + id);
                 label(".Lwap_body" + id);
@@ -80,7 +81,7 @@ public class AssemblerTranspiler implements Transpiler {
         }
 
         /** Emits the runtime check for a variable that must already exist. */
-        private int definedSlot(String name) {
+        private int requireDeclared(String name) {
             int slot = slot(name);
             line("cmp byte ptr [rip + lucky_defined" + slot + "], 0");
             line("je lucky_undefined");
@@ -91,7 +92,7 @@ public class AssemblerTranspiler implements Transpiler {
             if (expression instanceof NumberExpression number) {
                 line("mov eax, " + number.value());
             } else if (expression instanceof VariableExpression variable) {
-                int slot = definedSlot(variable.name());
+                int slot = requireDeclared(variable.name());
                 line("mov eax, dword ptr [rip + lucky_var" + slot + "]");
             } else if (expression instanceof MultiplyExpression multiplication) {
                 operands(multiplication.left(), multiplication.right());
@@ -147,6 +148,10 @@ public class AssemblerTranspiler implements Transpiler {
             };
         }
 
+        /**
+         * Builds the whole file. The Windows x64 calling convention needs 32 bytes of shadow space before each call
+         * and rsp aligned to 16. An error can jump to lucky_fail from any push depth, so it aligns rsp again.
+         */
         private String result() {
             StringBuilder data = new StringBuilder();
             slots.forEach((name, slot) -> data.append("lucky_var" + slot + ": .long 0    # " + name + "\n"));

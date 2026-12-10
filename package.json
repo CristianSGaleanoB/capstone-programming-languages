@@ -1,0 +1,15 @@
+{
+  "name": "lucky",
+  "private": true,
+  "description": "Build flow for the Lucky language: interpreter, transpilers and WebAssembly.",
+  "scripts": {
+    "compile": "node scripts/build.mjs compile",
+    "interpret": "node scripts/build.mjs interpret",
+    "transpile": "node scripts/build.mjs transpile",
+    "wasm": "node scripts/build.mjs wasm",
+    "web": "node scripts/build.mjs web",
+    "build": "node scripts/build.mjs all",
+    "serve": "node scripts/serve.mjs",
+    "test": "powershell -NoProfile -File scripts/test.ps1"
+  }
+}

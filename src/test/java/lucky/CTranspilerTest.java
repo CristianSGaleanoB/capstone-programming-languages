@@ -15,7 +15,8 @@ import lucky.runtime.Interpreter;
 import lucky.transpiler.CTranspiler;
 import lucky.optimizer.ConstantFolder;
 
-public class TranspilerTest {
+/** Compiles the generated C with GCC and compares its output with the interpreter, with and without constant folding. */
+public class CTranspilerTest {
     public static void main(String[] args) throws Exception {
         Program program = parse(Files.readString(Path.of("examples/lucky.lky")));
         String unoptimized = new CTranspiler().generate(program);
@@ -24,8 +25,9 @@ public class TranspilerTest {
         require(!optimized.contains("lucky_mul(7, 2)"), "Constant multiplication was not folded");
         compareOutputs(program, unoptimized);
         compareOutputs(program, optimized);
-        Program keyword = parse("num int = 7; num año = -2; bark int + año;");
-        compareOutputs(keyword, new CTranspiler().generate(keyword));
+        // "int" is a C keyword and "año" is not ASCII; both must still compile.
+        Program cKeywordNames = parse("num int = 7; num año = -2; bark int + año;");
+        compareOutputs(cKeywordNames, new CTranspiler().generate(cKeywordNames));
         Program overflow = parse("bark 2147483647 + 1;");
         String overflowC = new CTranspiler().generate(new ConstantFolder().optimize(overflow));
         require(overflowC.contains("lucky_add(2147483647, 1)"), "Overflow must not be folded");

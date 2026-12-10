@@ -37,6 +37,7 @@ public class Parser {
         }
         if (match(TokenType.IF)) return new IfStatement(condition(), block());
         if (match(TokenType.WAP)) return new Wap(condition(), block());
+        // Any other statement must be an assignment: name = value;
         String name = consume(TokenType.IDENTIFIER).text();
         consume(TokenType.EQUALS);
         Expression value = expression();
@@ -69,8 +70,8 @@ public class Parser {
     private Expression expression() {
         Expression result = multiplication();
         while (match(TokenType.PLUS, TokenType.MINUS)) {
-            TokenType op = tokens.get(position - 1).type();
-            result = new BinaryExpression(result, op, multiplication());
+            TokenType operator = tokens.get(position - 1).type();
+            result = new BinaryExpression(result, operator, multiplication());
         }
         return result;
     }
@@ -82,6 +83,7 @@ public class Parser {
     }
 
     private Expression primary() {
+        // Unary minus is stored as 0 - value, so every stage only handles binary subtraction.
         if (match(TokenType.MINUS)) return new BinaryExpression(new NumberExpression(0), TokenType.MINUS, primary());
         if (match(TokenType.NUMBER)) {
             try { return new NumberExpression(Integer.parseInt(tokens.get(position - 1).text())); }

@@ -5,6 +5,7 @@ import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import lucky.ast.Program;
 import lucky.lexer.Lexer;
@@ -13,43 +14,54 @@ import lucky.parser.Parser;
 import lucky.transpiler.CTranspiler;
 import lucky.transpiler.AssemblerTranspiler;
 import lucky.transpiler.Transpiler;
+import lucky.transpiler.WasmTranspiler;
+import lucky.transpiler.WatTranspiler;
 
 /** Converts a Lucky file to one of the available targets, optionally folding constant expressions. */
 public class Transpile {
-    /** A new target only needs to implement Transpiler and be added here. */
-    private static final Map<String, Transpiler> TARGETS = Map.of(
-        "c", new CTranspiler(),
-        "asm", new AssemblerTranspiler());
+    private static final String TARGET_OPTION = "--target=";
+    private static final String DEFAULT_TARGET = "c";
+
+    /** A new target only needs to implement Transpiler and be added here; the usage text is built from this map. */
+    private static final Map<String, Transpiler> TARGETS = new LinkedHashMap<>();
+
+    static {
+        TARGETS.put("c", new CTranspiler());
+        TARGETS.put("asm", new AssemblerTranspiler());
+        TARGETS.put("wat", new WatTranspiler());
+        TARGETS.put("wasm", new WasmTranspiler());
+    }
 
     public static void main(String[] args) {
-        int status = run(args, System.out, System.err);
-        if (status != 0) System.exit(status);
+        int exitCode = run(args, System.out, System.err);
+        if (exitCode != 0) System.exit(exitCode);
     }
 
     public static int run(String[] args, PrintStream output, PrintStream errors) {
-        Transpiler transpiler = TARGETS.get("c");
-        if (args.length > 0 && args[0].startsWith("--target=")) {
-            transpiler = TARGETS.get(args[0].substring("--target=".length()));
+        Transpiler transpiler = TARGETS.get(DEFAULT_TARGET);
+        if (args.length > 0 && args[0].startsWith(TARGET_OPTION)) {
+            transpiler = TARGETS.get(args[0].substring(TARGET_OPTION.length()));
             args = Arrays.copyOfRange(args, 1, args.length);
         }
         boolean optimize = args.length == 3 && args[0].equals("--optimize");
-        if (transpiler == null || (!optimize && args.length != 2) || (args.length > 0 && args[0].startsWith("--") && !optimize)
-            || (!optimize && args.length == 2 && args[1].equals("--optimize"))) {
-            errors.println("Usage: java lucky.Transpile [--target=c|asm] [--optimize] <program.lky> <output>");
+        // Without --optimize there must be exactly two file names; "--optimize" alone is never an output name.
+        boolean plainFiles = args.length == 2 && !args[0].startsWith("--") && !args[1].equals("--optimize");
+        if (transpiler == null || !(optimize || plainFiles)) {
+            errors.println("Usage: java lucky.Transpile [" + TARGET_OPTION + String.join("|", TARGETS.keySet())
+                + "] [--optimize] <program.lky> <output>");
             return 1;
         }
         int offset = optimize ? 1 : 0;
         try {
-            Path input = Path.of(args[offset]).toAbsolutePath().normalize();
-            Path target = Path.of(args[offset + 1]).toAbsolutePath().normalize();
-            if (input.equals(target) || (Files.exists(target) && Files.isSameFile(input, target))) {
+            Path inputFile = Path.of(args[offset]).toAbsolutePath().normalize();
+            Path outputFile = Path.of(args[offset + 1]).toAbsolutePath().normalize();
+            if (inputFile.equals(outputFile) || (Files.exists(outputFile) && Files.isSameFile(inputFile, outputFile))) {
                 throw new IllegalArgumentException("Input and output must be different files");
             }
-            Program program = new Parser(new Lexer(Files.readString(input)).tokenize()).parse();
+            Program program = new Parser(new Lexer(Files.readString(inputFile)).tokenize()).parse();
             if (optimize) program = new ConstantFolder().optimize(program);
-            String generated = transpiler.generate(program);
-            Files.writeString(target, generated);
-            output.println("Generated " + transpiler.targetName() + ": " + target);
+            Files.write(outputFile, transpiler.bytes(program));
+            output.println("Generated " + transpiler.targetName() + ": " + outputFile);
             return 0;
         } catch (IOException | IllegalArgumentException e) {
             errors.println("Error: " + e.getMessage());

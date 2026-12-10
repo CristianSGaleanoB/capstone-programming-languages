@@ -42,7 +42,7 @@ public class ConstantFolder {
                     return switch (binary.operator()) {
                         case PLUS -> new NumberExpression(Math.addExact(leftNumber.value(), rightNumber.value()));
                         case MINUS -> new NumberExpression(Math.subtractExact(leftNumber.value(), rightNumber.value()));
-                        default -> new BinaryExpression(optimizedLeft, binary.operator(), optimizedRight);
+                        default -> new BinaryExpression(optimizedLeft, binary.operator(), optimizedRight); // comparisons are not folded
                     };
                 } catch (ArithmeticException ignored) { /* Keep overflow observable at execution. */ }
             }

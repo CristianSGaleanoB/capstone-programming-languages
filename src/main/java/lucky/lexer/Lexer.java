@@ -21,6 +21,7 @@ public class Lexer {
             if (Character.isWhitespace(current)) {
                 position++;
             } else if (Character.isLetter(current) || current == '_') {
+                // Unicode letters are allowed (e.g. año); the targets rename those variables.
                 int start = position++;
 
                 while (position < source.length()
@@ -40,6 +41,7 @@ public class Lexer {
                 tokens.add(new Token(type, text));
 
             } else if (current >= '0' && current <= '9') {
+                // Only ASCII digits: Character.isDigit would also accept digits from other scripts.
                 int start = position++;
 
                 while (position < source.length()
@@ -50,6 +52,7 @@ public class Lexer {
                 tokens.add(new Token(TokenType.NUMBER, source.substring(start, position)));
                 
             } else {
+                // Check "==" before the single "=".
                 if (current == '=' && position + 1 < source.length() && source.charAt(position + 1) == '=') {
                     tokens.add(new Token(TokenType.EQUAL_EQUAL, "=="));
                     position += 2;

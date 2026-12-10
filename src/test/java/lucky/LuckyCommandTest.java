@@ -6,7 +6,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-public class CommandTest {
+/** Checks the lucky.Lucky command: output, trace and usage error. */
+public class LuckyCommandTest {
     public static void main(String[] args) throws Exception {
         Path program = Files.createTempFile("lucky-test-", ".lky");
         try {

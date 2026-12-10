@@ -8,6 +8,7 @@ import lucky.ast.Program;
 import lucky.lexer.Lexer;
 import lucky.parser.Parser;
 
+/** Checks the AST built for a declaration and the missing-semicolon error. */
 public class ParserTest {
     public static void main(String[] args) {
         Program actual = new Parser(new Lexer("num luckyAge = 7 * 2;").tokenize()).parse();
